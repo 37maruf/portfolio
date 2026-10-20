@@ -55,7 +55,8 @@ def resume(request):
     """Shows the CV on the page. Add ?download=1 to download it.
     Uses the PDF uploaded in the admin; if there is none, uses static/portfolio/cv/resume.pdf."""
     profile = Profile.objects.first()
-    uploaded = bool(profile and profile.cv)
+    # The DB can still name a CV whose file is gone (Vercel wipes uploads), so check the file exists.
+    uploaded = bool(profile and profile.cv and profile.cv.storage.exists(profile.cv.name))
     static_path = None if uploaded else _static_cv_path()
     has_cv = uploaded or bool(static_path)
     if request.GET.get("download"):
