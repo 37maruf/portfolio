@@ -82,12 +82,14 @@ TEMPLATES = [
 
 WSGI_APPLICATION = "portfolio_project.wsgi.application"
 
-# On Vercel set DATABASE_URL (Neon / Supabase Postgres). Locally it falls back to SQLite.
+# On Vercel set DB_URL (Neon pooled string). Locally it falls back to SQLite.
 DATABASES = {
     "default": dj_database_url.config(
+        env="DB_URL",
         default=f"sqlite:///{BASE_DIR / 'db.sqlite3'}",
         conn_max_age=60,
         conn_health_checks=True,
+        disable_server_side_cursors=True,  # needed for Neon pooled connection
     )
 }
 
