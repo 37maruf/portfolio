@@ -82,14 +82,13 @@ TEMPLATES = [
 
 WSGI_APPLICATION = "portfolio_project.wsgi.application"
 
-# On Vercel set DB_URL (Neon pooled string). Locally it falls back to SQLite.
+_db_url = os.environ.get("DATABASE_URL") or os.environ.get("DB_URL") or os.environ.get("POSTGRES_URL")
 DATABASES = {
-    "default": dj_database_url.config(
-        env="DB_URL",
-        default=f"sqlite:///{BASE_DIR / 'db.sqlite3'}",
+    "default": dj_database_url.parse(
+        _db_url or f"sqlite:///{BASE_DIR / 'db.sqlite3'}",
         conn_max_age=60,
         conn_health_checks=True,
-        disable_server_side_cursors=True,  # needed for Neon pooled connection
+        disable_server_side_cursors=True,
     )
 }
 
